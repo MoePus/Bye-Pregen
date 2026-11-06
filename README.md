@@ -45,3 +45,16 @@ The tag includes Archwood leaves from Ars Nouveau and Ars Elemental and can be e
 ## AI Disclosure
 
 As of the writing of this README, approximately 70% of the code was AI-generated.
+
+## For Dev
+
+Other mods can declare ByePregen config paths that conflict with their behavior in `META-INF/mods.toml`:
+
+```toml
+[byepregen]
+conflict = [
+    "worldgen.arena.enabled"
+]
+```
+
+Use the full config paths from the table above. A declaration disables the option when it is set to `Default`. Explicit `True` and `False` values in ByePregen's config take precedence.
