@@ -10,6 +10,7 @@ enum ConfigOption {
     PLACED_FEATURES_ENABLED("worldgen.placed-features.enabled"),
     MEMOIZED_DISK_PLAN("worldgen.placed-features.memoized-disk-plan"),
     PLACED_FEATURE_LOCAL_OPTIMIZATIONS("worldgen.placed-features.local-optimizations"),
+    FAST_TREE_SETS("worldgen.placed-features.fast-tree-sets"),
     ARENA_ENABLED("worldgen.arena.enabled"),
     DENSITY_COLUMN_COMPILER("worldgen.arena.density-column-compiler"),
     SERVER_RUNTIME_ARENA("worldgen.arena.server-runtime"),

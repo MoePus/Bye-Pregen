@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.moepus.byepregen.ConfigFlag;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -26,13 +27,14 @@ final class ConfigLoaderTest {
         assertTrue(config.worldgen().arena().densityColumnCompiler());
         assertTrue(config.worldgen().placedFeatures().memoizedDiskPlan());
         assertTrue(config.worldgen().placedFeatures().localOptimizations());
+        assertFalse(ConfigFlag.FAST_TREE_SETS.isEnabled(config));
         assertTrue(config.worldgen().misc().flatCacheAccess());
         assertTrue(config.worldgen().misc().paletteLock());
         assertFalse(config.chunkSaving().gcFreeWorldgen());
         assertTrue(output.contains("[worldgen.arena]"));
         assertTrue(output.contains("[worldgen.misc]"));
-        assertEquals(14, output.lines().filter(line -> line.endsWith("= \"Default\"")).count());
-        assertEquals(14, output.lines().map(String::strip)
+        assertEquals(15, output.lines().filter(line -> line.endsWith("= \"Default\"")).count());
+        assertEquals(15, output.lines().map(String::strip)
                 .filter(line -> line.equals("# Default: True") || line.equals("# Default: False"))
                 .count());
         assertTrue(output.contains("# Default: True"));
@@ -46,6 +48,7 @@ final class ConfigLoaderTest {
         assertTrue(output.contains("making light"));
         assertTrue(output.contains("# also provide a small improvement to 1% low FPS."));
         assertTrue(output.contains("density-column-compiler = \"Default\""));
+        assertTrue(output.contains("fast-tree-sets = \"Default\""));
     }
 
     @Test
@@ -67,6 +70,7 @@ final class ConfigLoaderTest {
 
                 [worldgen.placed-features]
                 local-optimizations = "false"
+                fast-tree-sets = "true"
 
                 [worldgen.misc]
                 flat-cache-access = false
@@ -79,6 +83,7 @@ final class ConfigLoaderTest {
         assertFalse(config.worldgen().arena().enabled());
         assertFalse(config.worldgen().surface().biomeCache());
         assertFalse(config.worldgen().placedFeatures().localOptimizations());
+        assertTrue(ConfigFlag.FAST_TREE_SETS.isEnabled(config));
         assertFalse(config.worldgen().misc().flatCacheAccess());
         assertFalse(config.worldgen().misc().paletteLock());
         assertFalse(firstOutput.contains("custom comment"));
@@ -90,6 +95,7 @@ final class ConfigLoaderTest {
         assertFalse(firstOutput.contains("rule-compiler"));
         assertTrue(firstOutput.contains("biome-cache = \"False\""));
         assertTrue(firstOutput.contains("local-optimizations = \"False\""));
+        assertTrue(firstOutput.contains("fast-tree-sets = \"True\""));
         assertTrue(firstOutput.contains("flat-cache-access = \"False\""));
         assertTrue(firstOutput.contains("palette-lock = \"False\""));
 

@@ -10,6 +10,7 @@ public enum ConfigFlag {
     PLACED_FEATURES(config -> config.worldgen().placedFeatures().enabled()),
     PLACED_FEATURE_LOCAL_OPTIMIZATIONS(config -> config.worldgen().placedFeatures().enabled()
             || config.worldgen().placedFeatures().localOptimizations()),
+    FAST_TREE_SETS(config -> config.worldgen().placedFeatures().fastTreeSets()),
     FLAT_CACHE_ACCESS(config -> config.worldgen().misc().flatCacheAccess()),
     PALETTE_LOCK(config -> config.worldgen().misc().paletteLock()),
     FAST_CHUNK_TICKING(config -> config.server().fastChunkTicking().enabled()),
