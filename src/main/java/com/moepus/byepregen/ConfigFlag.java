@@ -13,6 +13,7 @@ public enum ConfigFlag {
     FAST_TREE_SETS(config -> config.worldgen().placedFeatures().fastTreeSets()),
     FLAT_CACHE_ACCESS(config -> config.worldgen().misc().flatCacheAccess()),
     PALETTE_LOCK(config -> config.worldgen().misc().paletteLock()),
+    POST_PROCESSING(config -> config.worldgen().misc().postProcessing()),
     FAST_CHUNK_TICKING(config -> config.server().fastChunkTicking().enabled()),
     MATERIALIZE_ARENA_LEVEL_CHUNK(
             config -> !config.worldgen().arena().runtime().server()

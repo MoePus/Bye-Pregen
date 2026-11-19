@@ -113,8 +113,10 @@ public final class ConfigLoader {
                         new Config.ArenaRuntime(
                                 source.apply(ConfigOption.SERVER_RUNTIME_ARENA))),
                 new Config.Surface(source.apply(ConfigOption.SURFACE_BIOME_CACHE)),
-                new Config.Misc(source.apply(ConfigOption.FLAT_CACHE_ACCESS),
-                        source.apply(ConfigOption.PALETTE_LOCK))
+                new Config.Misc(
+                        source.apply(ConfigOption.FLAT_CACHE_ACCESS),
+                        source.apply(ConfigOption.PALETTE_LOCK),
+                        source.apply(ConfigOption.POST_PROCESSING))
         );
     }
 
@@ -212,6 +214,9 @@ public final class ConfigLoader {
                 "Default: True\nRemoves the internal lock of PalettedContainer, whose acquire/release bookkeeping is redundant\n"
                         + "If you installed Lithium and disabled its chunk.no_locking option, disable this option too;\n"
                         + "otherwise the two sides would disagree about whether palette locking is still required.");
+        option(misc, "post-processing", value.misc().postProcessingSetting(),
+                "Default: True\nReduces chunk post-processing by deduplicating pending positions and\n"
+                        + "skipping redundant fluid and neighbor-shape updates.");
     }
 
     private static void addServer(CommentedConfig root, Config.Server value) {

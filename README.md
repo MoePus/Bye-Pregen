@@ -18,6 +18,7 @@ All options are in `config/byepregen.toml`.
 | Experimental fast tree sets (off by default) | `worldgen.placed-features.fast-tree-sets` |
 | Density flat-cache access | `worldgen.misc.flat-cache-access` |
 | Palette lock optimization | `worldgen.misc.palette-lock` |
+| Chunk post-processing optimization (on by default) | `worldgen.misc.post-processing` |
 | GC-free chunk saving | `chunk-saving.gc-free-worldgen` |
 | Chunk saving buffer reuse | `chunk-saving.retain-buffer` |
 | Experimental fast chunk ticking | `server.fast-chunk-ticking.enabled` |

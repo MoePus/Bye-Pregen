@@ -1,5 +1,6 @@
 package com.moepus.byepregen.mixin.postprocess;
 
+import com.moepus.byepregen.ConfigFlag;
 import com.moepus.byepregen.MixinGate;
 import com.moepus.byepregen.worldgen.postprocess.PostProcessGenerationOptimizer;
 import java.util.List;
@@ -19,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@MixinGate
+@MixinGate(config = ConfigFlag.POST_PROCESSING)
 @Mixin(ChunkStatus.class)
 public abstract class ChunkStatusPostProcessingPreNormMixin {
     @Inject(method = "generate", at = @At("HEAD"))
