@@ -30,10 +30,11 @@ final class ConfigLoaderTest {
         assertFalse(ConfigFlag.FAST_TREE_SETS.isEnabled(config));
         assertTrue(config.worldgen().misc().flatCacheAccess());
         assertTrue(config.worldgen().misc().paletteLock());
+        assertTrue(ConfigFlag.POST_PROCESSING.isEnabled(config));
         assertTrue(output.contains("[worldgen.arena]"));
         assertTrue(output.contains("[worldgen.misc]"));
-        assertEquals(17, output.lines().filter(line -> line.endsWith("= \"Default\"")).count());
-        assertEquals(17, output.lines().map(String::strip)
+        assertEquals(18, output.lines().filter(line -> line.endsWith("= \"Default\"")).count());
+        assertEquals(18, output.lines().map(String::strip)
                 .filter(line -> line.equals("# Default: True") || line.equals("# Default: False"))
                 .count());
         assertTrue(output.contains("# Default: True"));
@@ -44,6 +45,7 @@ final class ConfigLoaderTest {
         assertTrue(output.contains("# also provide a small improvement to 1% low FPS."));
         assertTrue(output.contains("density-column-compiler = \"Default\""));
         assertTrue(output.contains("fast-tree-sets = \"Default\""));
+        assertTrue(output.contains("post-processing = \"Default\""));
     }
 
     @Test
@@ -68,6 +70,7 @@ final class ConfigLoaderTest {
                 [worldgen.misc]
                 flat-cache-access = false
                 palette-lock = "False"
+                post-processing = "False"
                 """, StandardCharsets.UTF_8);
 
         Config config = new ConfigLoader(path).load();
@@ -80,6 +83,7 @@ final class ConfigLoaderTest {
         assertTrue(ConfigFlag.FAST_TREE_SETS.isEnabled(config));
         assertFalse(config.worldgen().misc().flatCacheAccess());
         assertFalse(config.worldgen().misc().paletteLock());
+        assertFalse(ConfigFlag.POST_PROCESSING.isEnabled(config));
         assertFalse(firstOutput.contains("custom comment"));
         assertFalse(firstOutput.contains("unknown ="));
         assertTrue(firstOutput.contains("[lighting.ya]"));
@@ -91,6 +95,7 @@ final class ConfigLoaderTest {
         assertTrue(firstOutput.contains("fast-tree-sets = \"True\""));
         assertTrue(firstOutput.contains("flat-cache-access = \"False\""));
         assertTrue(firstOutput.contains("palette-lock = \"False\""));
+        assertTrue(firstOutput.contains("post-processing = \"False\""));
 
         new ConfigLoader(path).load();
         assertEquals(firstOutput, Files.readString(path, StandardCharsets.UTF_8));

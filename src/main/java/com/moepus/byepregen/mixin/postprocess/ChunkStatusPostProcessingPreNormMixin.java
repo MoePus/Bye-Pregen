@@ -1,5 +1,6 @@
 package com.moepus.byepregen.mixin.postprocess;
 
+import com.moepus.byepregen.ConfigFlag;
 import com.moepus.byepregen.MixinGate;
 import com.moepus.byepregen.worldgen.postprocess.PostProcessGenerationOptimizer;
 import net.minecraft.server.level.GenerationChunkHolder;
@@ -12,7 +13,7 @@ import org.mixinlite.injector.InjectLite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@MixinGate(conflictingMods = "c2me_rewrites_chunk_system")
+@MixinGate(config = ConfigFlag.POST_PROCESSING, conflictingMods = "c2me_rewrites_chunk_system")
 @Mixin(ChunkStatusTasks.class)
 public abstract class ChunkStatusPostProcessingPreNormMixin {
     @InjectLite(method = "full", at = @At("HEAD"))

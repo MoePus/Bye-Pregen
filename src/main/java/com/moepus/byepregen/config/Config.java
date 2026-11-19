@@ -233,18 +233,23 @@ public final class Config {
         }
     }
 
-    public record Misc(BooleanSetting flatCacheAccessSetting, BooleanSetting paletteLockSetting) {
+    public record Misc(
+            BooleanSetting flatCacheAccessSetting,
+            BooleanSetting paletteLockSetting,
+            BooleanSetting postProcessingSetting
+    ) {
         public Misc {
             Objects.requireNonNull(flatCacheAccessSetting, "flatCacheAccessSetting");
             Objects.requireNonNull(paletteLockSetting, "paletteLockSetting");
+            Objects.requireNonNull(postProcessingSetting, "postProcessingSetting");
         }
 
         public Misc(boolean flatCacheAccess, boolean paletteLock) {
-            this(BooleanSetting.explicit(flatCacheAccess), BooleanSetting.explicit(paletteLock));
+            this(BooleanSetting.explicit(flatCacheAccess), BooleanSetting.explicit(paletteLock), BooleanSetting.DEFAULT);
         }
 
         public Misc() {
-            this(BooleanSetting.DEFAULT, BooleanSetting.DEFAULT);
+            this(BooleanSetting.DEFAULT, BooleanSetting.DEFAULT, BooleanSetting.DEFAULT);
         }
 
         public boolean flatCacheAccess() {
@@ -253,6 +258,10 @@ public final class Config {
 
         public boolean paletteLock() {
             return this.paletteLockSetting.resolve(true);
+        }
+
+        public boolean postProcessing() {
+            return this.postProcessingSetting.resolve(true);
         }
     }
 

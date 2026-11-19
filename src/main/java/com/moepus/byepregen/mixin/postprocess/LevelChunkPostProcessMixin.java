@@ -1,5 +1,7 @@
 package com.moepus.byepregen.mixin.postprocess;
 
+import com.moepus.byepregen.ConfigFlag;
+import com.moepus.byepregen.MixinGate;
 import com.moepus.byepregen.worldgen.postprocess.PostProcessGenerationOptimizer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -19,7 +21,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-
+@MixinGate(config = ConfigFlag.POST_PROCESSING)
 @Mixin(value = LevelChunk.class, remap = false)
 public abstract class LevelChunkPostProcessMixin extends ChunkAccess {
     public LevelChunkPostProcessMixin(ChunkPos p_187621_, UpgradeData p_187622_, LevelHeightAccessor p_187623_, Registry<Biome> p_187624_, long p_187625_, @Nullable LevelChunkSection[] p_187626_, @Nullable BlendingData p_187627_) {

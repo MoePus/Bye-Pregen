@@ -3,6 +3,7 @@ package com.moepus.byepregen.mixin.postprocess.compat.c2me;
 import com.ishland.c2me.rewrites.chunksystem.common.ChunkLoadingContext;
 import com.ishland.c2me.rewrites.chunksystem.common.statuses.ServerBlockTicking;
 import com.ishland.flowsched.scheduler.Cancellable;
+import com.moepus.byepregen.ConfigFlag;
 import com.moepus.byepregen.MixinGate;
 import com.moepus.byepregen.worldgen.postprocess.PostProcessGenerationOptimizer;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -12,7 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@MixinGate(requiredMods = "c2me_rewrites_chunk_system")
+@MixinGate(config = ConfigFlag.POST_PROCESSING, requiredMods = "c2me_rewrites_chunk_system")
 @Mixin(value = ServerBlockTicking.class, remap = false)
 public abstract class C2MEServerBlockTickingMixin {
     @InjectLite(method = "upgradeToThis(Lcom/ishland/c2me/rewrites/chunksystem/common/ChunkLoadingContext;Lcom/ishland/flowsched/scheduler/Cancellable;)Lio/reactivex/rxjava3/core/Completable;", at = @At("HEAD"), require = 0, remap = false)
