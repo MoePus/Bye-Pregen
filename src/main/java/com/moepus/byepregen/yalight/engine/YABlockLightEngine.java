@@ -5,6 +5,8 @@ import com.moepus.byepregen.yalight.storage.YALightStorage;
 import com.moepus.byepregen.yalight.storage.YANibbleArray;
 import com.moepus.byepregen.yalight.storage.YAVisibleLightReader;
 
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -19,6 +21,9 @@ import net.minecraft.world.level.lighting.BlockLightEngine;
 import net.minecraft.world.level.lighting.LayerLightSectionStorage;
 
 public final class YABlockLightEngine extends BlockLightEngine implements YALightLayerEngine {
+    private static final BiPredicate<BlockState, BlockPos> LIGHT_SOURCE_FILTER =
+            (state, pos) -> YABlockStateLightClass.isPotentialLightSource(state);
+
     final LightChunkGetter chunkGetter;
     final BlockGetter levelReader;
     final YALightStorage storage;
@@ -28,6 +33,7 @@ public final class YABlockLightEngine extends BlockLightEngine implements YALigh
     private final YADLongQueue decreaseQueue = new YADLongQueue();
     private final YADLongQueue increaseQueue = new YADLongQueue();
     private final YALightBlockAccess blocks;
+    private final BiConsumer<BlockPos, BlockState> lightSourceVisitor = this::queueLightSource;
 
     public YABlockLightEngine(LightChunkGetter chunkGetter) {
         super(chunkGetter, null);
@@ -191,17 +197,21 @@ public final class YABlockLightEngine extends BlockLightEngine implements YALigh
     @Override
     public void propagateLightSourcesInternal(ChunkAccess chunk, boolean fresh) {
         // Forge's default light-source scan prefilters sections at BlockPos.ZERO.
-        chunk.findBlocks(YABlockStateLightClass::isPotentialLightSource, (pos, state) -> {
-            int emitted = state.getLightEmission(this.levelReader, pos);
-            if (emitted <= 0) {
-                return;
-            }
-            int current = this.getCachedUpdatingLight(pos.getX(), pos.getY(), pos.getZ());
-            if (current < emitted) {
-                this.setCachedUpdatingLight(pos.getX(), pos.getY(), pos.getZ(), emitted);
-            }
-            this.enqueueIncrease(pos.asLong(), emitted, YALightMath.ALL_DIRECTIONS, 0L);
-        });
+        chunk.findBlocks(LIGHT_SOURCE_FILTER, this.lightSourceVisitor);
+    }
+
+    private void queueLightSource(BlockPos pos, BlockState state) {
+        int emitted = state.getLightEmission(this.levelReader, pos);
+        if (emitted <= 0) {
+            return;
+        }
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        if (this.getCachedUpdatingLight(x, y, z) < emitted) {
+            this.setCachedUpdatingLight(x, y, z, emitted);
+        }
+        this.enqueueIncrease(pos.asLong(), emitted, YALightMath.ALL_DIRECTIONS, 0L);
     }
 
     @Override
