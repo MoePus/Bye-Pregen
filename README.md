@@ -17,6 +17,7 @@ All options are in `config/byepregen.toml`.
 | Placed feature optimizations | `worldgen.placed-features.enabled` |
 | Placed feature local optimizations | `worldgen.placed-features.local-optimizations` |
 | Disk feature generation optimization | `worldgen.placed-features.memoized-disk-plan` |
+| Experimental fast tree sets (off by default) | `worldgen.placed-features.fast-tree-sets` |
 | Density flat-cache access | `worldgen.misc.flat-cache-access` |
 | Palette lock optimization | `worldgen.misc.palette-lock` |
 | GC-free chunk saving | `chunk-saving.gc-free-worldgen` |
@@ -33,6 +34,10 @@ YA is an experimental lighting engine built around the architecture of Minecraft
 ByePregen targets algebraic equivalence rather than bitwise identity. C2ME preserves vanilla's implementation, including incorrect behavior, to maintain bitwise-identical results; ByePregen may fix vanilla bugs.
 
 World generation matches vanilla in the vast majority of cases. The internal ordering of placed features, especially leaves, is not guaranteed to match. Vanilla's feature results can also vary with chunk generation order.
+
+Fast tree sets can change leaf distances and cause leaves to decay on some trees. Blocks in the
+`#byepregen:keep_worldgen_leaf_ticks` block tag keep their scheduled leaf-distance updates during world generation.
+The tag includes Archwood leaves from Ars Nouveau and Ars Elemental and can be extended by datapacks.
 
 ## Code Origins
 

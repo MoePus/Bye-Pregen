@@ -123,21 +123,23 @@ public final class Config {
     public record PlacedFeatures(
             BooleanSetting enabledSetting,
             BooleanSetting memoizedDiskPlanSetting,
-            BooleanSetting localOptimizationsSetting
+            BooleanSetting localOptimizationsSetting,
+            BooleanSetting fastTreeSetsSetting
     ) {
         public PlacedFeatures {
             Objects.requireNonNull(enabledSetting, "enabledSetting");
             Objects.requireNonNull(memoizedDiskPlanSetting, "memoizedDiskPlanSetting");
             Objects.requireNonNull(localOptimizationsSetting, "localOptimizationsSetting");
+            Objects.requireNonNull(fastTreeSetsSetting, "fastTreeSetsSetting");
         }
 
         public PlacedFeatures(boolean enabled, boolean memoizedDiskPlan, boolean localOptimizations) {
             this(BooleanSetting.explicit(enabled), BooleanSetting.explicit(memoizedDiskPlan),
-                    BooleanSetting.explicit(localOptimizations));
+                    BooleanSetting.explicit(localOptimizations), BooleanSetting.DEFAULT);
         }
 
         public PlacedFeatures() {
-            this(BooleanSetting.DEFAULT, BooleanSetting.DEFAULT, BooleanSetting.DEFAULT);
+            this(BooleanSetting.DEFAULT, BooleanSetting.DEFAULT, BooleanSetting.DEFAULT, BooleanSetting.DEFAULT);
         }
 
         public boolean enabled() {
@@ -150,6 +152,10 @@ public final class Config {
 
         public boolean localOptimizations() {
             return this.localOptimizationsSetting.resolve(true);
+        }
+
+        public boolean fastTreeSets() {
+            return this.fastTreeSetsSetting.resolve(false);
         }
     }
 

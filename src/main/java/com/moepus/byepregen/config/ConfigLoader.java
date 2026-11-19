@@ -131,7 +131,8 @@ public final class ConfigLoader {
                 new Config.PlacedFeatures(
                         source.apply(ConfigOption.PLACED_FEATURES_ENABLED),
                         source.apply(ConfigOption.MEMOIZED_DISK_PLAN),
-                        source.apply(ConfigOption.PLACED_FEATURE_LOCAL_OPTIMIZATIONS)),
+                        source.apply(ConfigOption.PLACED_FEATURE_LOCAL_OPTIMIZATIONS),
+                        source.apply(ConfigOption.FAST_TREE_SETS)),
                 new Config.Arena(
                         source.apply(ConfigOption.ARENA_ENABLED),
                         source.apply(ConfigOption.DENSITY_COLUMN_COMPILER),
@@ -211,6 +212,9 @@ public final class ConfigLoader {
         option(placed, "memoized-disk-plan", value.placedFeatures().memoizedDiskPlanSetting(),
                 "Default: True\nReuses block-predicate results while disk features such as clay and sand\n"
                         + "are placed, trading a small amount of temporary memory for fewer block lookups.");
+        option(placed, "fast-tree-sets", value.placedFeatures().fastTreeSetsSetting(),
+                "Default: False\nUses faster sets during tree placement. Their iteration order can change leaf\n"
+                        + "distances and cause leaves to decay on some trees.");
 
         CommentedConfig arena = table(worldgen, "arena",
                 "Page-based block-state storage optimized for chunk generation.");

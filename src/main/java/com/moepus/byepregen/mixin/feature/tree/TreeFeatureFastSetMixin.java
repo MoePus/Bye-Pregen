@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@MixinGate(config = ConfigFlag.PLACED_FEATURE_LOCAL_OPTIMIZATIONS)
+@MixinGate(config = ConfigFlag.FAST_TREE_SETS)
 @Mixin(TreeFeature.class)
 public abstract class TreeFeatureFastSetMixin {
     @Redirect(method = "place", at = @At(value = "INVOKE",
@@ -21,10 +21,7 @@ public abstract class TreeFeatureFastSetMixin {
         return context.config().decorators.isEmpty() ? new FastObjectHashSet<>() : new HashSet<>();
     }
 
-    // Open addressing changes traversal within each distance bucket and may change assigned distances.
-    // Accept live leaf distances 1..6 differing while preserving vanilla bucket priorities and appearance.
-    // Runtime comparisons still check the distance=7 decay boundary, positions and all other properties.
-    // Related leaf update events may differ; leaf update and decay logic remain vanilla.
+    // Open addressing changes traversal within each distance bucket and can leave leaves at distance 7.
     @Redirect(method = "updateLeaves", at = @At(value = "INVOKE",
             target = "Lcom/google/common/collect/Sets;newHashSet()Ljava/util/HashSet;"), require = 1, allow = 1)
     private static <E> HashSet<E> byepregen$updateLeavesSet() {
