@@ -3,6 +3,7 @@ package com.moepus.byepregen.mixin.yalight;
 import com.moepus.byepregen.MixinFeature;
 import com.moepus.byepregen.MixinGate;
 import com.moepus.byepregen.integration.forge.ChunkHolderCompat;
+import com.moepus.byepregen.mixin.accessor.yalight.ChunkHolderLoadingAccessor;
 import com.moepus.byepregen.yalight.access.YAImmediateChunkAccess;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ChunkHolder;
@@ -59,6 +60,10 @@ public abstract class ServerChunkCacheYAImmediateAccessMixin implements YAImmedi
         ChunkHolder holder = this.getVisibleChunkIfPresent(chunkPos);
         if (holder == null) {
             return null;
+        }
+        LevelChunk loading = ((ChunkHolderLoadingAccessor) holder).byepregen$getCurrentlyLoading();
+        if (loading != null) {
+            return loading;
         }
         ChunkAccess chunk = ChunkHolderCompat.getIfPresent(holder, ChunkStatus.FULL);
         if (chunk instanceof LevelChunk levelChunk) {

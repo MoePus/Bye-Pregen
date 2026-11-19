@@ -190,7 +190,8 @@ public final class YABlockLightEngine extends BlockLightEngine implements YALigh
 
     @Override
     public void propagateLightSourcesInternal(ChunkAccess chunk, boolean fresh) {
-        chunk.findBlockLightSources((pos, state) -> {
+        // Forge's default light-source scan prefilters sections at BlockPos.ZERO.
+        chunk.findBlocks(YABlockStateLightClass::isPotentialLightSource, (pos, state) -> {
             int emitted = state.getLightEmission(this.levelReader, pos);
             if (emitted <= 0) {
                 return;

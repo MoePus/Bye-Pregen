@@ -9,13 +9,19 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LightChunk;
 import net.minecraft.world.level.chunk.LightChunkGetter;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,11 +34,28 @@ final class YAVirtualLightProbe {
     private static final int MIN_X = -5;
     private static final int MAX_X = 5;
     private static final int Z = -8;
+    private static final BlockPos DYNAMIC_SOURCE_POS = new BlockPos(-4, 80, Z);
+    private static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create(ForgeRegistries.BLOCKS, "byepregen_worldgen_harness");
+    private static final RegistryObject<Block> DYNAMIC_SOURCE = BLOCKS.register("dynamic_light_source",
+            () -> new Block(BlockBehaviour.Properties.of().noOcclusion()) {
+                @Override
+                public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+                    return DYNAMIC_SOURCE_POS.equals(pos) ? LIGHT : 0;
+                }
+            });
 
     private YAVirtualLightProbe() {
     }
 
+    static void register() {
+        BLOCKS.register(FMLJavaModLoadingContext.get().getModEventBus());
+    }
+
     static void verify(ServerLevel level) {
+        verifyDynamicSourceScan(new PaletteFixture(level, false));
+        verifyDynamicSourceScan(new PaletteFixture(level, true));
+        verifyDynamicSourceScan(new Fixture(level, true, false));
         for (int y : new int[]{level.getMinBuildHeight() + 1, -17, -16, 80, level.getMaxBuildHeight() - 2}) {
             verifyTunnel(new Fixture(level, true, false), y);
             verifyTunnel(new PaletteFixture(level, false), y);
@@ -40,6 +63,17 @@ final class YAVirtualLightProbe {
         }
         System.out.println("YA virtual light probe passed: map/palette/imposter, negative coordinates, "
                 + "chunk/section edges, source scan + checks, wall changes, source removal");
+    }
+
+    private static void verifyDynamicSourceScan(Fixture fixture) {
+        YABlockLightEngine block = new YABlockLightEngine(fixture);
+        YALightEngine engine = new YALightEngine(fixture, block, null);
+        fixture.put(DYNAMIC_SOURCE_POS, DYNAMIC_SOURCE.get().defaultBlockState());
+        engine.updateSectionStatus(SectionPos.of(DYNAMIC_SOURCE_POS), false);
+        engine.propagateLightSources(new ChunkPos(DYNAMIC_SOURCE_POS));
+        engine.runLightUpdates();
+        require(block.getLightValue(DYNAMIC_SOURCE_POS) == LIGHT, "dynamic source was skipped during chunk scan");
+        require(block.getLightValue(DYNAMIC_SOURCE_POS.east()) == LIGHT - 1, "dynamic source did not propagate");
     }
 
     private static void verifyTunnel(Fixture fixture, int y) {

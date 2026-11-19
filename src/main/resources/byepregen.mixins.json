@@ -14,6 +14,7 @@
     "arena.ChunkAccessArenaMixin",
     "accessor.server.chunk.ChunkMapUnloadAccessor",
     "accessor.server.tick.ServerChunkCacheTickAccessor",
+    "accessor.yalight.ChunkHolderLoadingAccessor",
     "accessor.yalight.ChunkMapLightAccessor",
     "accessor.yalight.ThreadedLevelLightEnginePendingTaskMixin",
     "arena.ChunkSerializerArenaReadMixin",

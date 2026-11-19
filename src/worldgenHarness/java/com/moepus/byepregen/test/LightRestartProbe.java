@@ -1,6 +1,7 @@
 package com.moepus.byepregen.test;
 
 import com.moepus.byepregen.harness.HarnessResultFile;
+import com.moepus.byepregen.yalight.access.YAImmediateChunkAccess;
 import com.moepus.byepregen.yalight.access.YALightEngineHolder;
 import com.moepus.byepregen.yalight.access.YAPendingTaskAccess;
 import com.mojang.logging.LogUtils;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import org.slf4j.Logger;
@@ -44,6 +46,7 @@ final class LightRestartProbe {
     static final BlockPos OPENING = new BlockPos(-24, ROOF_Y, -24);
     private static final long TIMEOUT_NANOS = TimeUnit.SECONDS.toNanos(90L);
     private static Run active;
+    private static boolean foundCenterWhileLoading;
 
     private LightRestartProbe() {
     }
@@ -52,9 +55,20 @@ final class LightRestartProbe {
         if (!REGISTERED.compareAndSet(false, true)) {
             return;
         }
+        YAVirtualLightProbe.register();
+        MinecraftForge.EVENT_BUS.addListener(LightRestartProbe::onChunkLoad);
         MinecraftForge.EVENT_BUS.addListener(LightRestartProbe::onServerAboutToStart);
         MinecraftForge.EVENT_BUS.addListener(LightRestartProbe::onServerStarted);
         MinecraftForge.EVENT_BUS.addListener(LightRestartProbe::onServerTick);
+    }
+
+    private static void onChunkLoad(ChunkEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
+                || !level.getServer().isSameThread() || !CENTER.equals(event.getChunk().getPos())) {
+            return;
+        }
+        var chunkAccess = (YAImmediateChunkAccess) level.getChunkSource();
+        foundCenterWhileLoading |= chunkAccess.byepregen$getAnyChunkNow(CENTER.x, CENTER.z) == event.getChunk();
     }
 
     private static void onServerAboutToStart(ServerAboutToStartEvent event) {
@@ -183,6 +197,9 @@ final class LightRestartProbe {
         private void waitForLoad() {
             if (this.ticks < 3 || !this.allChunksLoaded()) {
                 return;
+            }
+            if (!foundCenterWhileLoading) {
+                throw new IllegalStateException("YA could not access the center chunk during ChunkEvent.Load");
             }
             if (this.phase == Phase.PREPARE) {
                 this.buildRoof();

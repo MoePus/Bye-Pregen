@@ -102,9 +102,11 @@ public final class YABlockStateLightClass {
         return SLOW;
     }
 
+    static boolean isPotentialLightSource(BlockState state) {
+        return state.getLightEmission() != 0 || DYNAMIC_LIGHT_BLOCKS.get(state.getBlock().getClass());
+    }
+
     private static boolean needsStateLightColor(BlockState state) {
-        return DYNAMIC_LIGHT_BLOCKS.get(state.getBlock().getClass())
-                || state.getLightEmission() != 0
-                || state.emissiveRendering(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        return isPotentialLightSource(state) || state.emissiveRendering(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 }
